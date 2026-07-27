@@ -77,6 +77,21 @@ test("uno scambio fallito torna all'accesso con un errore", async () => {
   expect(new URL(res.headers.get("location")!).searchParams.get("error")).toBe("oauth");
 });
 
+test("uno scambio fallito conserva il next, così chi riprova arriva ancora dove andava", async () => {
+  exchangeCodeForSession.mockResolvedValue({ data: { user: null }, error: { message: "invalid" } });
+  const res = await GET(richiesta("?code=scaduto&next=%2Fapp%2Favvisi"));
+  const location = new URL(res.headers.get("location")!);
+  expect(location.searchParams.get("error")).toBe("oauth");
+  expect(location.searchParams.get("next")).toBe("/app/avvisi");
+});
+
+test("un next esterno viene scartato anche nel ramo di fallimento", async () => {
+  exchangeCodeForSession.mockResolvedValue({ data: { user: null }, error: { message: "invalid" } });
+  const res = await GET(richiesta("?code=scaduto&next=https%3A%2F%2Fevil.example"));
+  const location = new URL(res.headers.get("location")!);
+  expect(location.searchParams.get("next")).toBeNull();
+});
+
 test("se Supabase non risponde si torna all'accesso, non a una pagina di errore", async () => {
   // auth-js rilancia ciò che non è un AuthError: senza cattura l'utente
   // vedrebbe un errore grezzo a metà del giro OAuth.

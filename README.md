@@ -136,9 +136,12 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
   return (
     <main>
+      {error === "oauth" && (
+        <p role="alert">L&apos;accesso non è andato a buon fine. Riprova.</p>
+      )}
       <SignInCard
         providers={auth.providers}
         actions={{ requestCode, verifyCode, startOAuth }}

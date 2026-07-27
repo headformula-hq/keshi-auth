@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import type { AuthConfig } from "./config";
 import { createServerAuthClient } from "./server/client";
 import { runOnSignIn } from "./server/sign-in";
+import { safeRedirectPath } from "./redirect";
 
 export function createCallbackHandler(auth: AuthConfig) {
   return async function GET(request: NextRequest): Promise<NextResponse> {
@@ -11,6 +12,10 @@ export function createCallbackHandler(auth: AuthConfig) {
     const fallita = () => {
       const url = new URL(auth.paths.signIn, request.nextUrl);
       url.searchParams.set("error", "oauth");
+      // Chi riprova dopo un fallimento deve ancora atterrare dove stava
+      // andando: next resta input non fidato anche su questo ramo.
+      const next = safeRedirectPath(params.get("next"), "");
+      if (next) url.searchParams.set("next", next);
       return NextResponse.redirect(url);
     };
 

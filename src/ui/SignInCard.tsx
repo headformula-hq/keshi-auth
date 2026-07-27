@@ -105,7 +105,10 @@ export function SignInCard({
             <button
               className="keshi-auth__submit"
               type="submit"
-              disabled={pending || codice.trim().length < 6}
+              // Completezza = sei CIFRE, non sei caratteri: `trim()` non vede
+              // lo spazio lasciato in mezzo da un backspace su una cella
+              // centrale, e lascerebbe inviare un codice bucato.
+              disabled={pending || codice.replace(/\D/g, "").length < 6}
             >
               {pending ? "Verifica…" : "Entra"}
             </button>

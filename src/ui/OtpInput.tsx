@@ -71,7 +71,10 @@ export function OtpInput({
           />
         ))}
       </div>
-      <input type="hidden" name={name} value={value.trim()} />
+      {/* Solo cifre: internamente le celle vuote sono spazi, e uno spazio in
+          mezzo (backspace su una cella centrale) altrimenti finirebbe nel
+          campo inviato. */}
+      <input type="hidden" name={name} value={value.replace(/\D/g, "")} />
     </>
   );
 }

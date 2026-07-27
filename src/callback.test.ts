@@ -30,7 +30,12 @@ const utente = {
   last_sign_in_at: "2026-07-27T10:00:00Z",
 };
 
-beforeEach(() => exchangeCodeForSession.mockReset());
+// Corpo a blocco, non freccia concisa: `mockReset()` restituisce il mock, e
+// Vitest interpreta una funzione restituita da beforeEach come callback di
+// teardown — la chiamerebbe a fine test, invocando il mock a vuoto.
+beforeEach(() => {
+  exchangeCodeForSession.mockReset();
+});
 
 test("con un codice valido apre la sessione e manda alla destinazione", async () => {
   exchangeCodeForSession.mockResolvedValue({ data: { user: utente }, error: null });
@@ -70,4 +75,15 @@ test("uno scambio fallito torna all'accesso con un errore", async () => {
   exchangeCodeForSession.mockResolvedValue({ data: { user: null }, error: { message: "invalid" } });
   const res = await GET(richiesta("?code=scaduto"));
   expect(new URL(res.headers.get("location")!).searchParams.get("error")).toBe("oauth");
+});
+
+test("se Supabase non risponde si torna all'accesso, non a una pagina di errore", async () => {
+  // auth-js rilancia ciò che non è un AuthError: senza cattura l'utente
+  // vedrebbe un errore grezzo a metà del giro OAuth.
+  exchangeCodeForSession.mockRejectedValue(new Error("network"));
+  const res = await GET(richiesta("?code=abc"));
+  expect(exchangeCodeForSession).toHaveBeenCalledWith("abc");
+  const location = new URL(res.headers.get("location")!);
+  expect(location.pathname).toBe("/login");
+  expect(location.searchParams.get("error")).toBe("oauth");
 });

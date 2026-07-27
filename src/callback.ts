@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import type { User } from "@supabase/supabase-js";
 import type { AuthConfig } from "./config";
-import { safeRedirectPath } from "./redirect";
 import { createServerAuthClient } from "./server/client";
 import { runOnSignIn } from "./server/sign-in";
 
@@ -17,13 +17,23 @@ export function createCallbackHandler(auth: AuthConfig) {
     // Il provider rimanda qui anche quando l'utente nega il consenso.
     if (params.get("error") || !params.get("code")) return fallita();
 
-    const supabase = await createServerAuthClient();
-    const { data, error } = await supabase.auth.exchangeCodeForSession(
-      params.get("code")!,
-    );
-    if (error || !data.user) return fallita();
+    let utente: User | null = null;
+    try {
+      const supabase = await createServerAuthClient();
+      const { data, error } = await supabase.auth.exchangeCodeForSession(
+        params.get("code")!,
+      );
+      if (error || !data.user) return fallita();
+      utente = data.user;
+    } catch {
+      // Stessa ragione del proxy: auth-js rilancia tutto ciò che non è un
+      // AuthError, quindi rete giù o timeout di 10s arrivano qui. Senza
+      // cattura l'utente vedrebbe una pagina di errore grezza al posto del
+      // ritorno guidato alla pagina di accesso.
+      return fallita();
+    }
 
-    const target = await runOnSignIn(auth, data.user, params.get("next"));
+    const target = await runOnSignIn(auth, utente, params.get("next"));
     return NextResponse.redirect(new URL(target, request.nextUrl));
   };
 }

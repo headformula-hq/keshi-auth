@@ -21,7 +21,7 @@ const auth: AuthConfig = {
 const GET = createCallbackHandler(auth);
 
 const richiesta = (qs: string) =>
-  new NextRequest(new URL(`/auth/callback${qs}`, "https://carato.app"));
+  new NextRequest(new URL(`/auth/callback${qs}`, "https://esempio.app"));
 
 const utente = {
   id: "u1",
@@ -54,7 +54,7 @@ test("un next esterno viene scartato anche quando torna dal provider", async () 
   exchangeCodeForSession.mockResolvedValue({ data: { user: utente }, error: null });
   const res = await GET(richiesta("?code=abc&next=https%3A%2F%2Fevil.example"));
   const location = new URL(res.headers.get("location")!);
-  expect(location.host).toBe("carato.app");
+  expect(location.host).toBe("esempio.app");
   expect(location.pathname).toBe("/app");
 });
 

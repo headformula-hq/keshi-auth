@@ -18,7 +18,7 @@ const auth: AuthConfig = {
 };
 const { proxy, config } = createAuthProxy(auth);
 
-const richiesta = (path: string) => new NextRequest(new URL(path, "https://carato.app"));
+const richiesta = (path: string) => new NextRequest(new URL(path, "https://esempio.app"));
 
 beforeEach(() => {
   getUser.mockReset();

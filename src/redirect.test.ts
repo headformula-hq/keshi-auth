@@ -50,13 +50,13 @@ test("safeRedirectPath ricade sul fallback quando next è assente", () => {
 });
 
 test("resolveOrigin preferisce NEXT_PUBLIC_APP_URL e ne toglie lo slash finale", () => {
-  process.env.NEXT_PUBLIC_APP_URL = "https://carato.app/";
-  expect(resolveOrigin(new Headers())).toBe("https://carato.app");
+  process.env.NEXT_PUBLIC_APP_URL = "https://esempio.app/";
+  expect(resolveOrigin(new Headers())).toBe("https://esempio.app");
 });
 
 test("resolveOrigin ricade sugli header: sui preview Vercel il dominio cambia a ogni deploy", () => {
-  const h = new Headers({ "x-forwarded-host": "carato-abc123.vercel.app", "x-forwarded-proto": "https" });
-  expect(resolveOrigin(h)).toBe("https://carato-abc123.vercel.app");
+  const h = new Headers({ "x-forwarded-host": "esempio-abc123.vercel.app", "x-forwarded-proto": "https" });
+  expect(resolveOrigin(h)).toBe("https://esempio-abc123.vercel.app");
 });
 
 test("resolveOrigin usa http per localhost", () => {

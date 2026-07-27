@@ -11,7 +11,7 @@ const { signInWithOtp, verifyOtp, signInWithOAuth, signOut, redirect, headers } 
   redirect: vi.fn((path: string) => {
     throw new Error(`REDIRECT:${path}`);
   }),
-  headers: vi.fn(async () => new Headers({ host: "carato.app", "x-forwarded-proto": "https" })),
+  headers: vi.fn(async () => new Headers({ host: "esempio.app", "x-forwarded-proto": "https" })),
 }));
 
 vi.mock("./client", () => ({
@@ -98,7 +98,7 @@ test("startOAuth costruisce il redirect verso il nostro callback e propaga il ne
   expect(signInWithOAuth).toHaveBeenCalledWith({
     provider: "google",
     options: {
-      redirectTo: "https://carato.app/auth/callback?next=%2Fapp%2Favvisi",
+      redirectTo: "https://esempio.app/auth/callback?next=%2Fapp%2Favvisi",
       scopes: undefined,
     },
   });

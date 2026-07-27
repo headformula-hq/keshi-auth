@@ -112,9 +112,24 @@ test("startOAuth chiede a GitHub lo scope sull'email", async () => {
 
 test("startOAuth rifiuta un provider non abilitato nella configurazione", async () => {
   const soloOtp = createAuthActions({ ...auth, providers: ["otp"] });
-  const state = await soloOtp.startOAuth(fd({ provider: "google" }));
-  expect(state.ok).toBe(false);
+  await expect(soloOtp.startOAuth(fd({ provider: "google" }))).rejects.toThrow(
+    "REDIRECT:/login?error=oauth",
+  );
   expect(signInWithOAuth).not.toHaveBeenCalled();
+});
+
+test("startOAuth rifiuta un provider sconosciuto senza chiamare Supabase", async () => {
+  await expect(actions.startOAuth(fd({ provider: "facebook" }))).rejects.toThrow(
+    "REDIRECT:/login?error=oauth",
+  );
+  expect(signInWithOAuth).not.toHaveBeenCalled();
+});
+
+test("startOAuth torna all'accesso con un errore se Supabase non restituisce un url", async () => {
+  signInWithOAuth.mockResolvedValue({ data: { url: null }, error: null });
+  await expect(actions.startOAuth(fd({ provider: "google" }))).rejects.toThrow(
+    "REDIRECT:/login?error=oauth",
+  );
 });
 
 test("signOut chiude la sessione e torna alla destinazione di uscita", async () => {

@@ -109,11 +109,43 @@ export async function signOut() {
 `proxy.ts`
 
 ```ts
+import type { NextRequest } from "next/server";
 import { createAuthProxy } from "keshi-auth/proxy";
 import { auth } from "@/lib/auth";
 
-export const { proxy, config } = createAuthProxy(auth);
+const authProxy = createAuthProxy(auth);
+
+// Next analizza staticamente questo file: pretende un export `proxy` che sia
+// una funzione, quindi `export const { proxy } = ...` non basta — non verrebbe
+// riconosciuto e il proxy non girerebbe affatto.
+export function proxy(request: NextRequest) {
+  return authProxy.proxy(request);
+}
+
+// E pretende che `config` sia un oggetto LETTERALE: non può arrivare dal
+// package, va scritto qui. Esclude API, asset statici e immagini.
+export const config = {
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};
 ```
+
+> **Attenzione, non "semplificare" questo file.** Next legge `proxy.ts`
+> staticamente prima di eseguirlo:
+> - un `export const { proxy } = ...` destrutturato NON viene riconosciuto
+>   come export funzione — il proxy smette di girare in silenzio, e ogni
+>   route protetta resta sguarnita senza errori a runtime.
+> - `config` deve essere un oggetto letterale scritto in questo file: non può
+>   provenire da un import, nemmeno da `createAuthProxy` stesso (per questo
+>   `createAuthProxy` non lo restituisce più — vedi `AUTH_PROXY_MATCHER` in
+>   `keshi-auth/proxy` se ti serve lo stesso pattern come riferimento).
+>
+> Se non rispetti questa forma, l'avvio di `next dev`/`next build` fallisce
+> con errori tipo *"must export a function"* o *"can't recognize the
+> exported config field"* — o, peggio, se il file viene "aggiustato" a metà
+> puoi ritrovarti con route protette che rispondono 200 senza autenticare
+> nessuno.
 
 `app/auth/callback/route.ts`
 

@@ -8,7 +8,7 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({ auth: { getUser } }),
 }));
 
-const { createAuthProxy } = await import("./proxy");
+const { createAuthProxy, AUTH_PROXY_MATCHER } = await import("./proxy");
 
 const auth: AuthConfig = {
   appName: "Test",
@@ -16,7 +16,7 @@ const auth: AuthConfig = {
   callbackPath: "/auth/callback",
   paths: { signIn: "/login", afterSignIn: "/app", afterSignOut: "/", protected: ["/app", "/onboarding"] },
 };
-const { proxy, config } = createAuthProxy(auth);
+const { proxy } = createAuthProxy(auth);
 
 const richiesta = (path: string) => new NextRequest(new URL(path, "https://esempio.app"));
 
@@ -91,6 +91,9 @@ test("se Supabase non risponde, le pagine pubbliche restano servite", async () =
 });
 
 test("il matcher esclude le rotte tecniche e gli asset", () => {
-  expect(config.matcher).toHaveLength(1);
-  expect(config.matcher[0]).toContain("_next/static");
+  // AUTH_PROXY_MATCHER è solo di riferimento (createAuthProxy non lo
+  // riesporta più: Next vuole il `config` dell'app come oggetto letterale,
+  // vedi README). Qui verifichiamo che il valore da ricopiare sia corretto.
+  expect(AUTH_PROXY_MATCHER).toHaveLength(1);
+  expect(AUTH_PROXY_MATCHER[0]).toContain("_next/static");
 });

@@ -4,6 +4,14 @@ import type { User } from "@supabase/supabase-js";
 import { isProtectedPath, type AuthConfig } from "./config";
 import { supabaseEnv } from "./env";
 
+// Next pretende che il `config` di un file proxy/middleware sia un oggetto
+// LETTERALE nel file dell'app: non può arrivare da un import. Questo matcher
+// è quindi solo di riferimento — va ricopiato a mano nel `proxy.ts` dell'app,
+// non riesportato da `createAuthProxy` (vedi il README per i dettagli).
+export const AUTH_PROXY_MATCHER = [
+  "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+];
+
 export function createAuthProxy(auth: AuthConfig) {
   async function proxy(request: NextRequest) {
     let response = NextResponse.next({ request });
@@ -70,11 +78,5 @@ export function createAuthProxy(auth: AuthConfig) {
     return response;
   }
 
-  const config = {
-    matcher: [
-      "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-    ],
-  };
-
-  return { proxy, config };
+  return { proxy };
 }

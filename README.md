@@ -182,10 +182,19 @@ decidere chi può vedere cosa.
 ## Rilasciare una nuova versione
 
 ```bash
-npm version minor
+# 1. Alza la versione SENZA che npm crei il tag: il tag deve arrivare dopo dist.
+npm version minor --no-git-tag-version
+
+# 2. Test, typecheck e build.
 npm run release
-git add -f dist && git commit -m "build: dist per vX.Y.Z"
-git tag vX.Y.Z && git push --follow-tags
+
+# 3. Un solo commit con versione e dist insieme.
+git add -A && git commit -m "chore: rilascio vX.Y.Z"
+
+# 4. Tag ANNOTATO sul commit che contiene dist, e push esplicito del tag:
+#    `--follow-tags` ignora i tag leggeri e li lascia indietro in silenzio.
+git tag -a vX.Y.Z -m "keshi-auth vX.Y.Z"
+git push && git push origin vX.Y.Z
 ```
 
 `dist/` è committato apposta: le app installano dal tag senza compilare nulla.

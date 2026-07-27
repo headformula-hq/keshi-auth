@@ -1,0 +1,39 @@
+{
+  "name": "keshi-auth",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Autenticazione riutilizzabile (OTP email, Google, GitHub) per lo stack Next.js + Supabase di Keshi",
+  "repository": "github:headformula-hq/keshi-auth",
+  "files": ["dist"],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "tsc -p tsconfig.build.json && cp src/ui/styles.css dist/ui/styles.css",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "server-only": "^0.0.1"
+  },
+  "peerDependencies": {
+    "@supabase/ssr": ">=0.12.0",
+    "@supabase/supabase-js": ">=2.100.0",
+    "next": ">=16.0.0",
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0",
+    "zod": ">=4.0.0"
+  },
+  "devDependencies": {
+    "@supabase/ssr": "^0.12.0",
+    "@supabase/supabase-js": "^2.110.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "next": "16.2.9",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "^5",
+    "vitest": "^4.1.9",
+    "zod": "^4.4.3"
+  }
+}

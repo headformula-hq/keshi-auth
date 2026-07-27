@@ -38,12 +38,16 @@ export function createAuthProxy(auth) {
             const { data } = await supabase.auth.getUser();
             user = data.user;
         }
-        catch {
+        catch (errore) {
             // auth-js rilancia tutto ciò che non è un AuthError: un guasto di rete o
             // il timeout di 10 secondi arrivano qui. Senza questa cattura il proxy
             // esplode su OGNI richiesta, comprese le pagine pubbliche che di
             // autenticazione non hanno bisogno — un disservizio dell'auth
             // diventerebbe il sito intero a 500.
+            // Logghiamo perché altrimenti questo è indistinguibile da "non
+            // autenticato": senza traccia, un guasto Supabase si scopre solo
+            // quando qualcuno segnala di essere disconnesso senza motivo.
+            console.error("[keshi-auth] proxy: Supabase non raggiungibile", errore);
             if (protetta) {
                 return NextResponse.redirect(new URL(auth.paths.signIn, request.nextUrl));
             }

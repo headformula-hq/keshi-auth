@@ -15,7 +15,13 @@ export declare function createAuthActions(auth: AuthConfig): {
     requestCode(formData: FormData): Promise<ActionState>;
     /** Secondo passo: verifica il codice e apre la sessione. */
     verifyCode(formData: FormData): Promise<ActionState>;
-    /** Avvia il giro presso Google o GitHub. */
-    startOAuth(formData: FormData): Promise<ActionState>;
+    /**
+     * Avvia il giro presso Google o GitHub. Consumata come `<form action>`, il
+     * cui tipo React è `void | Promise<void>`: un `return` con l'esito non
+     * arriverebbe mai a nessuno, quindi ogni fallimento passa dallo stesso
+     * canale del callback, `?error=oauth`, invece di restituire uno stato che
+     * nessun chiamante può leggere.
+     */
+    startOAuth(formData: FormData): Promise<never>;
     signOut(): Promise<never>;
 };

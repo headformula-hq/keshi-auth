@@ -63,14 +63,20 @@ export function createAuthActions(auth) {
             const target = await runOnSignIn(auth, data.user, testo(formData, "next"));
             redirect(target);
         },
-        /** Avvia il giro presso Google o GitHub. */
+        /**
+         * Avvia il giro presso Google o GitHub. Consumata come `<form action>`, il
+         * cui tipo React è `void | Promise<void>`: un `return` con l'esito non
+         * arriverebbe mai a nessuno, quindi ogni fallimento passa dallo stesso
+         * canale del callback, `?error=oauth`, invece di restituire uno stato che
+         * nessun chiamante può leggere.
+         */
         async startOAuth(formData) {
             const provider = testo(formData, "provider");
             if (provider !== "google" && provider !== "github") {
-                return { ok: false, message: MSG_GENERICO };
+                redirect(`${auth.paths.signIn}?error=oauth`);
             }
             if (!auth.providers.includes(provider)) {
-                return { ok: false, message: MSG_GENERICO };
+                redirect(`${auth.paths.signIn}?error=oauth`);
             }
             const origin = resolveOrigin(await headers());
             const next = safeRedirectPath(testo(formData, "next"), auth.paths.afterSignIn);
@@ -85,7 +91,7 @@ export function createAuthActions(auth) {
                 },
             });
             if (error || !data.url)
-                return { ok: false, message: MSG_GENERICO };
+                redirect(`${auth.paths.signIn}?error=oauth`);
             redirect(data.url);
         },
         async signOut() {

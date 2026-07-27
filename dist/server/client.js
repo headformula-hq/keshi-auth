@@ -22,6 +22,10 @@ export async function createServerAuthClient() {
                 catch {
                     // Chiamato durante il render di un Server Component, dove Next vieta
                     // di scrivere cookie. Ignorabile: il refresh del token avviene nel proxy.
+                    // Questo throw è previsto in quel contesto e succede a OGNI render di
+                    // Server Component che passa di qui: deliberatamente non lo logghiamo,
+                    // altrimenti sommergerebbe i log e nasconderebbe i due casi che contano
+                    // davvero (proxy e callback). Non "sistemare" aggiungendo un log qui.
                 }
             },
         },

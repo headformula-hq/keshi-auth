@@ -1,18 +1,38 @@
 {
   "name": "keshi-auth",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "type": "module",
   "license": "MIT",
   "description": "Autenticazione riutilizzabile (OTP email, Google, GitHub) per lo stack Next.js + Supabase di Keshi",
   "repository": "github:headformula-hq/keshi-auth",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./server": { "types": "./dist/server/index.d.ts", "default": "./dist/server/index.js" },
-    "./client": { "types": "./dist/client/index.d.ts", "default": "./dist/client/index.js" },
-    "./proxy": { "types": "./dist/proxy.d.ts", "default": "./dist/proxy.js" },
-    "./callback": { "types": "./dist/callback.d.ts", "default": "./dist/callback.js" },
-    "./ui": { "types": "./dist/ui/index.d.ts", "default": "./dist/ui/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy.d.ts",
+      "default": "./dist/proxy.js"
+    },
+    "./callback": {
+      "types": "./dist/callback.d.ts",
+      "default": "./dist/callback.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
     "./styles.css": "./dist/ui/styles.css"
   },
   "scripts": {

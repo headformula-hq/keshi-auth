@@ -30,11 +30,14 @@ export function createCallbackHandler(auth: AuthConfig) {
       );
       if (error || !data.user) return fallita();
       utente = data.user;
-    } catch {
+    } catch (errore) {
       // Stessa ragione del proxy: auth-js rilancia tutto ciò che non è un
       // AuthError, quindi rete giù o timeout di 10s arrivano qui. Senza
       // cattura l'utente vedrebbe una pagina di errore grezza al posto del
       // ritorno guidato alla pagina di accesso.
+      // Logghiamo perché senza questo un consenso negato e un'infrastruttura
+      // giù finiscono nello stesso ?error=oauth, indistinguibili nei log.
+      console.error("[keshi-auth] callback: scambio del codice fallito", errore);
       return fallita();
     }
 

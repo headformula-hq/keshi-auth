@@ -1,0 +1,73 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import { NextRequest } from "next/server";
+import type { AuthConfig } from "./config";
+
+vi.mock("server-only", () => ({}));
+
+const { exchangeCodeForSession } = vi.hoisted(() => ({ exchangeCodeForSession: vi.fn() }));
+
+vi.mock("./server/client", () => ({
+  createServerAuthClient: async () => ({ auth: { exchangeCodeForSession } }),
+}));
+
+const { createCallbackHandler } = await import("./callback");
+
+const auth: AuthConfig = {
+  appName: "Test",
+  providers: ["otp", "google"],
+  callbackPath: "/auth/callback",
+  paths: { signIn: "/login", afterSignIn: "/app", afterSignOut: "/", protected: ["/app"] },
+};
+const GET = createCallbackHandler(auth);
+
+const richiesta = (qs: string) =>
+  new NextRequest(new URL(`/auth/callback${qs}`, "https://carato.app"));
+
+const utente = {
+  id: "u1",
+  email: "mario@example.com",
+  created_at: "2026-01-01T10:00:00Z",
+  last_sign_in_at: "2026-07-27T10:00:00Z",
+};
+
+beforeEach(() => exchangeCodeForSession.mockReset());
+
+test("con un codice valido apre la sessione e manda alla destinazione", async () => {
+  exchangeCodeForSession.mockResolvedValue({ data: { user: utente }, error: null });
+  const res = await GET(richiesta("?code=abc"));
+  expect(exchangeCodeForSession).toHaveBeenCalledWith("abc");
+  expect(new URL(res.headers.get("location")!).pathname).toBe("/app");
+});
+
+test("rispetta il next propagato dal provider", async () => {
+  exchangeCodeForSession.mockResolvedValue({ data: { user: utente }, error: null });
+  const res = await GET(richiesta("?code=abc&next=%2Fapp%2Favvisi"));
+  expect(new URL(res.headers.get("location")!).pathname).toBe("/app/avvisi");
+});
+
+test("un next esterno viene scartato anche quando torna dal provider", async () => {
+  exchangeCodeForSession.mockResolvedValue({ data: { user: utente }, error: null });
+  const res = await GET(richiesta("?code=abc&next=https%3A%2F%2Fevil.example"));
+  const location = new URL(res.headers.get("location")!);
+  expect(location.host).toBe("carato.app");
+  expect(location.pathname).toBe("/app");
+});
+
+test("se l'utente nega il consenso torna all'accesso con un errore", async () => {
+  const res = await GET(richiesta("?error=access_denied"));
+  const location = new URL(res.headers.get("location")!);
+  expect(location.pathname).toBe("/login");
+  expect(location.searchParams.get("error")).toBe("oauth");
+  expect(exchangeCodeForSession).not.toHaveBeenCalled();
+});
+
+test("senza codice torna all'accesso con un errore", async () => {
+  const res = await GET(richiesta(""));
+  expect(new URL(res.headers.get("location")!).searchParams.get("error")).toBe("oauth");
+});
+
+test("uno scambio fallito torna all'accesso con un errore", async () => {
+  exchangeCodeForSession.mockResolvedValue({ data: { user: null }, error: { message: "invalid" } });
+  const res = await GET(richiesta("?code=scaduto"));
+  expect(new URL(res.headers.get("location")!).searchParams.get("error")).toBe("oauth");
+});

@@ -1,16 +1,26 @@
 {
   "name": "keshi-auth",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
   "description": "Autenticazione riutilizzabile (OTP email, Google, GitHub) per lo stack Next.js + Supabase di Keshi",
   "repository": "github:headformula-hq/keshi-auth",
   "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./server": { "types": "./dist/server/index.d.ts", "default": "./dist/server/index.js" },
+    "./client": { "types": "./dist/client/index.d.ts", "default": "./dist/client/index.js" },
+    "./proxy": { "types": "./dist/proxy.d.ts", "default": "./dist/proxy.js" },
+    "./callback": { "types": "./dist/callback.d.ts", "default": "./dist/callback.js" },
+    "./ui": { "types": "./dist/ui/index.d.ts", "default": "./dist/ui/index.js" },
+    "./styles.css": "./dist/ui/styles.css"
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "tsc -p tsconfig.build.json && cp src/ui/styles.css dist/ui/styles.css",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "release": "npm test && npm run typecheck && npm run build"
   },
   "dependencies": {
     "server-only": "^0.0.1"

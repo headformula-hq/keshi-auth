@@ -1,0 +1,191 @@
+# keshi-auth
+
+Accesso senza password per lo stack Keshi: codice OTP via email, Google, GitHub.
+Next.js 16 (App Router) + Supabase.
+
+## Installazione
+
+```bash
+npm i github:headformula-hq/keshi-auth#v1.0.0
+```
+
+Richiede già presenti nell'app: `next`, `react`, `react-dom`, `@supabase/ssr`,
+`@supabase/supabase-js`, `zod`.
+
+## Setup di una nuova app — checklist
+
+### 1. Consegna delle email (per primo: senza, nessuno entra)
+
+Con l'accesso solo via codice non esiste un ripiego con password. L'SMTP
+integrato di Supabase consegna una manciata di email l'ora e non è utilizzabile
+in produzione.
+
+1. Supabase → Project Settings → Authentication → SMTP Settings: inserire le
+   credenziali SMTP di Resend.
+2. Verificare il dominio mittente su Resend (SPF e DKIM).
+3. Authentication → Email Templates: mettere il codice in **entrambi** i
+   template, perché Supabase usa "Confirm signup" per chi non è ancora
+   registrato e "Magic Link" per chi lo è già. Modificarne uno solo significa
+   mandare un link alla metà degli utenti.
+
+   ```html
+   <p>Il tuo codice di accesso è:</p>
+   <p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+   <p>Scade fra 10 minuti.</p>
+   ```
+
+4. Authentication → Providers → Email: portare "Email OTP Expiration" a 600
+   secondi.
+
+### 2. Provider OAuth
+
+1. Google Cloud Console → Credentials → OAuth client ID (Web). Authorized
+   redirect URI: `https://<progetto>.supabase.co/auth/v1/callback`.
+2. GitHub → Settings → Developer settings → OAuth Apps. Authorization callback
+   URL: la stessa.
+3. Supabase → Authentication → Providers: incollare client id e secret di
+   entrambi.
+4. Supabase → Authentication → URL Configuration: aggiungere il dominio di
+   produzione e il pattern dei preview
+   (`https://<progetto>-*.vercel.app/**`) fra i Redirect URLs.
+
+### 3. Variabili d'ambiente
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_APP_URL=https://esempio.app
+```
+
+### 4. Codice — cinque file
+
+`lib/auth.ts`
+
+```ts
+import { defineAuth } from "keshi-auth";
+
+export const auth = defineAuth({
+  appName: "Esempio",
+  providers: ["otp", "google", "github"],
+  paths: {
+    signIn: "/login",
+    afterSignIn: "/app",
+    afterSignOut: "/",
+    protected: ["/app"],
+  },
+  onSignIn: async ({ user }) => {
+    // Crea il profilo con un upsert idempotente. Non fidarti di isNewUser per
+    // le decisioni che contano: è un'euristica.
+  },
+});
+```
+
+`lib/auth-actions.ts` — il package non spedisce file `"use server"`, quindi
+l'app li dichiara qui.
+
+```ts
+"use server";
+import { createAuthActions } from "keshi-auth/server";
+import { auth } from "./auth";
+
+const actions = createAuthActions(auth);
+
+export async function requestCode(formData: FormData) {
+  return actions.requestCode(formData);
+}
+export async function verifyCode(formData: FormData) {
+  return actions.verifyCode(formData);
+}
+export async function startOAuth(formData: FormData): Promise<void> {
+  // React vuole void dall'action di un form: il valore di ritorno non serve
+  // al bottone OAuth, che in caso di successo viene comunque rediretto.
+  await actions.startOAuth(formData);
+}
+export async function signOut() {
+  return actions.signOut();
+}
+```
+
+`proxy.ts`
+
+```ts
+import { createAuthProxy } from "keshi-auth/proxy";
+import { auth } from "@/lib/auth";
+
+export const { proxy, config } = createAuthProxy(auth);
+```
+
+`app/auth/callback/route.ts`
+
+```ts
+import { createCallbackHandler } from "keshi-auth/callback";
+import { auth } from "@/lib/auth";
+
+export const GET = createCallbackHandler(auth);
+```
+
+`app/login/page.tsx`
+
+```tsx
+import { SignInCard } from "keshi-auth/ui";
+import { auth } from "@/lib/auth";
+import { requestCode, verifyCode, startOAuth } from "@/lib/auth-actions";
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
+  const { next } = await searchParams;
+  return (
+    <main>
+      <SignInCard
+        providers={auth.providers}
+        actions={{ requestCode, verifyCode, startOAuth }}
+        next={next}
+      />
+    </main>
+  );
+}
+```
+
+### 5. Aspetto
+
+Importare il foglio di stile e ridefinire i token:
+
+```css
+@import "keshi-auth/styles.css";
+
+.keshi-auth {
+  --auth-fg: var(--ink);
+  --auth-muted: var(--muted);
+  --auth-line: var(--line);
+  --auth-accent: var(--brand);
+  --auth-radius: 14px;
+}
+```
+
+## Leggere la sessione
+
+```ts
+import { getSessionUser, requireUser } from "keshi-auth/server";
+import { auth } from "@/lib/auth";
+
+const user = await getSessionUser();   // SessionUser | null
+const sicuro = await requireUser(auth); // redirige se manca
+```
+
+`getSessionUser` è la verifica autorevole. Il proxy fa un controllo
+ottimistico e serve soprattutto a rinfrescare il token: non è il posto in cui
+decidere chi può vedere cosa.
+
+## Rilasciare una nuova versione
+
+```bash
+npm version minor
+npm run release
+git add -f dist && git commit -m "build: dist per vX.Y.Z"
+git tag vX.Y.Z && git push --follow-tags
+```
+
+`dist/` è committato apposta: le app installano dal tag senza compilare nulla.

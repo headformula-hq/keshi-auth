@@ -1,0 +1,1 @@
+export { createBrowserAuthClient } from "./client";

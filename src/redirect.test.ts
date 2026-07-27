@@ -49,9 +49,10 @@ test("safeRedirectPath ricade sul fallback quando next è assente", () => {
   expect(safeRedirectPath("", "/app")).toBe("/app");
 });
 
-test("resolveOrigin preferisce NEXT_PUBLIC_APP_URL e ne toglie lo slash finale", () => {
-  process.env.NEXT_PUBLIC_APP_URL = "https://esempio.app/";
-  expect(resolveOrigin(new Headers())).toBe("https://esempio.app");
+test("resolveOrigin: con gli header presenti vincono loro anche se NEXT_PUBLIC_APP_URL è impostata (regressione: l'OAuth da preview non deve più tornare in produzione)", () => {
+  process.env.NEXT_PUBLIC_APP_URL = "https://esempio.app";
+  const h = new Headers({ host: "localhost:3001" });
+  expect(resolveOrigin(h)).toBe("http://localhost:3001");
 });
 
 test("resolveOrigin ricade sugli header: sui preview Vercel il dominio cambia a ogni deploy", () => {
@@ -61,6 +62,11 @@ test("resolveOrigin ricade sugli header: sui preview Vercel il dominio cambia a 
 
 test("resolveOrigin usa http per localhost", () => {
   expect(resolveOrigin(new Headers({ host: "localhost:3000" }))).toBe("http://localhost:3000");
+});
+
+test("resolveOrigin ricade su NEXT_PUBLIC_APP_URL quando la richiesta non porta alcun header", () => {
+  process.env.NEXT_PUBLIC_APP_URL = "https://esempio.app/";
+  expect(resolveOrigin(new Headers())).toBe("https://esempio.app");
 });
 
 test("resolveOrigin fallisce in modo esplicito se non ha nulla da cui dedurre l'origin", () => {

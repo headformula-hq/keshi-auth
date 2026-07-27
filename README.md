@@ -57,6 +57,17 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_APP_URL=https://esempio.app
 ```
 
+`NEXT_PUBLIC_APP_URL` è un **fallback**, non la fonte primaria: l'origin su cui
+i provider OAuth rimandano l'utente si deduce prima di tutto dall'host della
+richiesta (`x-forwarded-host`/`host`), e questa variabile entra in gioco solo
+quando la richiesta non porta alcun header di host. Deve vincere la richiesta
+perché sui deploy preview di Vercel il dominio cambia a ogni push e in
+sviluppo la porta può non essere quella di default (es. 3000 occupata, app
+partita su 3001): in entrambi i casi l'utente deve tornare da dove è partito,
+non su quanto scritto in `NEXT_PUBLIC_APP_URL`. Impostarla resta comunque
+necessario come rete di sicurezza per le richieste che arrivano senza header
+di host.
+
 ### 4. Codice — cinque file
 
 `lib/auth.ts`

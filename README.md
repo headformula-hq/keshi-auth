@@ -182,6 +182,23 @@ const sicuro = await requireUser(auth); // redirige se manca
 ottimistico e serve soprattutto a rinfrescare il token: non è il posto in cui
 decidere chi può vedere cosa.
 
+## Aggiornare il modulo in un'app
+
+```bash
+rm -rf node_modules/keshi-auth
+npm install keshi-auth@github:headformula-hq/keshi-auth#vX.Y.Z
+```
+
+Non basta cambiare il tag in `package.json` e rilanciare `npm install`: una
+dipendenza installata da un tag git non viene ri-risolta, quindi npm risponde
+"up to date" senza scaricare nulla di nuovo e il lockfile resta puntato al
+commit vecchio. Va forzato cancellando `node_modules/keshi-auth` prima di
+reinstallare. Poi verifica che sia arrivata davvero la versione giusta:
+
+```bash
+node -p "require('./node_modules/keshi-auth/package.json').version"
+```
+
 ## Rilasciare una nuova versione
 
 ```bash
@@ -199,5 +216,9 @@ git add -A && git commit -m "chore: rilascio vX.Y.Z"
 git tag -a vX.Y.Z -m "keshi-auth vX.Y.Z"
 git push && git push origin vX.Y.Z
 ```
+
+`npm version` accetta `patch`, `minor` o `major`: scegli il livello giusto
+prima di lanciarlo, perché il numero finisce nel tag e nel commit. Correzioni
+di rotta → `patch`, funzionalità nuove compatibili → `minor`.
 
 `dist/` è committato apposta: le app installano dal tag senza compilare nulla.

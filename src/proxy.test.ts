@@ -75,6 +75,21 @@ test("in sviluppo senza credenziali si passa, per non bloccare il lavoro locale"
   expect(res.status).toBe(200);
 });
 
+test("se Supabase non risponde, le route protette restano chiuse", async () => {
+  getUser.mockRejectedValue(new Error("network"));
+  const res = await proxy(richiesta("/app/avvisi"));
+  expect(res.status).toBe(307);
+  expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+});
+
+test("se Supabase non risponde, le pagine pubbliche restano servite", async () => {
+  // Il matcher del proxy copre anche marketing e prezzi: un disservizio
+  // dell'autenticazione non deve buttare giù il sito intero.
+  getUser.mockRejectedValue(new Error("network"));
+  const res = await proxy(richiesta("/"));
+  expect(res.status).toBe(200);
+});
+
 test("il matcher esclude le rotte tecniche e gli asset", () => {
   expect(config.matcher).toHaveLength(1);
   expect(config.matcher[0]).toContain("_next/static");

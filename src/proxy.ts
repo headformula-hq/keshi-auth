@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import type { User } from "@supabase/supabase-js";
 import { isProtectedPath, type AuthConfig } from "./config";
 import { supabaseEnv } from "./env";
 
@@ -40,9 +41,21 @@ export function createAuthProxy(auth: AuthConfig) {
     // getUser() serve qui a rinfrescare il token e riscrivere i cookie, cosa
     // che i Server Components non possono fare. Non è però il punto di
     // autorizzazione: quello è getSessionUser/requireUser nel DAL.
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    let user: User | null = null;
+    try {
+      const { data } = await supabase.auth.getUser();
+      user = data.user;
+    } catch {
+      // auth-js rilancia tutto ciò che non è un AuthError: un guasto di rete o
+      // il timeout di 10 secondi arrivano qui. Senza questa cattura il proxy
+      // esplode su OGNI richiesta, comprese le pagine pubbliche che di
+      // autenticazione non hanno bisogno — un disservizio dell'auth
+      // diventerebbe il sito intero a 500.
+      if (protetta) {
+        return NextResponse.redirect(new URL(auth.paths.signIn, request.nextUrl));
+      }
+      return response;
+    }
 
     if (protetta && !user) {
       const url = new URL(auth.paths.signIn, request.nextUrl);

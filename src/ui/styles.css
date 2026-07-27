@@ -1,0 +1,159 @@
+/*
+ * Ogni valore che un'app potrebbe voler cambiare è una custom property, così il
+ * modulo si adatta al design dell'app ospite senza forkare i componenti.
+ * L'app ridefinisce i token in :root o su .keshi-auth.
+ */
+.keshi-auth {
+  --auth-bg: #ffffff;
+  --auth-fg: #111111;
+  --auth-muted: #6b7280;
+  --auth-line: #e5e7eb;
+  --auth-accent: #111111;
+  --auth-accent-fg: #ffffff;
+  --auth-danger: #b42318;
+  --auth-radius: 12px;
+  --auth-gap: 12px;
+  --auth-width: 380px;
+  --auth-font: inherit;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--auth-gap);
+  width: 100%;
+  max-width: var(--auth-width);
+  margin-inline: auto;
+  color: var(--auth-fg);
+  font-family: var(--auth-font);
+}
+
+.keshi-auth__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.keshi-auth__hint {
+  margin: 0;
+  color: var(--auth-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.keshi-auth__error {
+  margin: 0;
+  color: var(--auth-danger);
+  font-size: 13px;
+}
+
+.keshi-auth__form {
+  display: grid;
+  gap: var(--auth-gap);
+}
+
+.keshi-auth__input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-bg);
+  color: var(--auth-fg);
+  font: inherit;
+}
+
+.keshi-auth__input:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 1px;
+}
+
+.keshi-auth__submit {
+  padding: 12px;
+  border: none;
+  border-radius: var(--auth-radius);
+  background: var(--auth-accent);
+  color: var(--auth-accent-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.keshi-auth__submit[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.keshi-auth__provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-bg);
+  color: var(--auth-fg);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.keshi-auth__provider[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.keshi-auth__separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--auth-muted);
+  font-size: 12px;
+}
+
+.keshi-auth__separator::before,
+.keshi-auth__separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--auth-line);
+}
+
+.keshi-auth__otp {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.keshi-auth__otp-cell {
+  width: 100%;
+  padding: 12px 0;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-bg);
+  color: var(--auth-fg);
+  font: inherit;
+  font-size: 20px;
+  text-align: center;
+}
+
+.keshi-auth__otp-cell:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 1px;
+}
+
+.keshi-auth__link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--auth-muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.keshi-auth__link[disabled] {
+  opacity: 0.6;
+  cursor: default;
+  text-decoration: none;
+}

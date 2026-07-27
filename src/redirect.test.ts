@@ -20,6 +20,29 @@ test("safeRedirectPath scarta tutto ciò che può portare fuori dal sito", () =>
   expect(safeRedirectPath("app/avvisi", "/app")).toBe("/app");
 });
 
+test("safeRedirectPath neutralizza tab e a-capo, che il browser toglie da sé", () => {
+  // Il parser URL scarta \t \n \r prima di interpretare l'indirizzo: senza
+  // ripulirli, "/\t/evil.example" supera un controllo su "//" e poi il
+  // browser lo risolve comunque su evil.example.
+  expect(safeRedirectPath("/\t/evil.example", "/app")).toBe("/app");
+  expect(safeRedirectPath("/\n/evil.example", "/app")).toBe("/app");
+  expect(safeRedirectPath("/\r/evil.example", "/app")).toBe("/app");
+  expect(safeRedirectPath("/\t\t/evil.example", "/app")).toBe("/app");
+  expect(safeRedirectPath("/\t\\evil.example", "/app")).toBe("/app");
+});
+
+test("safeRedirectPath: nessun input ostile esce dal dominio una volta risolto", () => {
+  // Verifica del comportamento vero: come lo leggerebbe un browser.
+  const ostili = [
+    "/\t/evil.example", "/\n/evil.example", "//evil.example", "/\\evil.example",
+    "https://evil.example", "javascript:alert(1)", " //evil.example",
+  ];
+  for (const next of ostili) {
+    const risolto = new URL(safeRedirectPath(next, "/app"), "https://esempio.app");
+    expect(risolto.host).toBe("esempio.app");
+  }
+});
+
 test("safeRedirectPath ricade sul fallback quando next è assente", () => {
   expect(safeRedirectPath(null, "/app")).toBe("/app");
   expect(safeRedirectPath(undefined, "/app")).toBe("/app");

@@ -7,10 +7,16 @@ export function safeRedirectPath(
   next: string | null | undefined,
   fallback: string,
 ): string {
-  if (!next || !next.startsWith("/")) return fallback;
+  if (!next) return fallback;
+  // Il parser URL dei browser elimina tab e a-capo PRIMA di interpretare
+  // l'indirizzo: "/\t/evil.example" diventa "//evil.example". Se validassimo
+  // la stringa grezza approveremmo un path che il browser legge come dominio
+  // esterno, cioè proprio l'open redirect che questa funzione deve impedire.
+  const pulito = next.replace(/[\t\n\r]/g, "");
+  if (!pulito.startsWith("/")) return fallback;
   // I browser leggono "//host" e "/\host" come URL assoluti, non come path.
-  if (next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
+  if (pulito.startsWith("//") || pulito.startsWith("/\\")) return fallback;
+  return pulito;
 }
 
 /**

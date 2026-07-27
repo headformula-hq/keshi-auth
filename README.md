@@ -6,7 +6,7 @@ Next.js 16 (App Router) + Supabase.
 ## Installazione
 
 ```bash
-npm i github:headformula-hq/keshi-auth#v1.0.0
+npm i github:headformula-hq/keshi-auth#v0.9.0
 ```
 
 Richiede già presenti nell'app: `next`, `react`, `react-dom`, `@supabase/ssr`,

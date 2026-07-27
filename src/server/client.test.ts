@@ -56,7 +56,7 @@ test("passa le credenziali e un adapter che legge i cookie della richiesta", asy
   expect(options.cookies.getAll()).toEqual([{ name: "sb-token", value: "abc" }]);
 });
 
-test("setAll non deve esplodere quando lo chiama un Server Component", async () => {
+test("setAll tenta la scrittura e assorbe l'errore del Server Component", async () => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = "https://x.supabase.co";
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
   cookieStore.set.mockImplementationOnce(() => {
@@ -69,4 +69,7 @@ test("setAll non deve esplodere quando lo chiama un Server Component", async () 
   expect(() =>
     options.cookies.setAll([{ name: "sb-token", value: "nuovo", options: {} }]),
   ).not.toThrow();
+  // Senza questa assert il test passerebbe anche se setAll fosse un no-op:
+  // quel che va dimostrato è che la scrittura è stata TENTATA e poi assorbita.
+  expect(cookieStore.set).toHaveBeenCalledWith("sb-token", "nuovo", {});
 });

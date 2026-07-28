@@ -1,6 +1,6 @@
 {
   "name": "keshi-auth",
-  "version": "0.9.3",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
   "description": "Autenticazione riutilizzabile (OTP email, Google, GitHub) per lo stack Next.js + Supabase di Keshi",

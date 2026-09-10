@@ -4,8 +4,8 @@ import { useEffect, useState, useTransition } from "react";
 import { OtpInput } from "./OtpInput";
 import { ProviderButton } from "./ProviderButton";
 const ATTESA_RINVIO_S = 45;
-export function SignInCard({ providers, actions, next, title = "Accedi", hint = "Ti mandiamo un codice via email. Niente password da ricordare.", }) {
-    const [email, setEmail] = useState("");
+export function SignInCard({ providers, actions, next, title = "Accedi", hint = "Ti mandiamo un codice via email. Niente password da ricordare.", emailIniziale = "", }) {
+    const [email, setEmail] = useState(emailIniziale);
     const [codice, setCodice] = useState("");
     const [inviato, setInviato] = useState(false);
     const [errore, setErrore] = useState(null);

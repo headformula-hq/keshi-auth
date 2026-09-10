@@ -13,6 +13,7 @@ export function SignInCard({
   next,
   title = "Accedi",
   hint = "Ti mandiamo un codice via email. Niente password da ricordare.",
+  emailIniziale = "",
 }: {
   providers: AuthProvider[];
   actions: {
@@ -24,8 +25,16 @@ export function SignInCard({
   next?: string;
   title?: string;
   hint?: string;
+  /**
+   * Indirizzo già noto a chi mostra la card: il campo nasce compilato e chi
+   * accede deve solo premere. Lo usa chi arriva da un link mandato a quello
+   * stesso indirizzo — un invito, una proposta da firmare — dove richiedere
+   * l'email significa chiedere di ricordare a quale casella abbiamo scritto.
+   * Resta modificabile: è un valore iniziale, non un vincolo.
+   */
+  emailIniziale?: string;
 }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(emailIniziale);
   const [codice, setCodice] = useState("");
   const [inviato, setInviato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
